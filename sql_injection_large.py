@@ -219,11 +219,12 @@ def vuln_user_update_v2():
     """Vulnerable user update - variant 2"""
     record_id = request.form.get("id", "")
     new_value = request.form.get("value", "")
-    query = "UPDATE users SET email = '%s' WHERE id = %s" % (new_value, record_id)
+    # Parameterized query (sqlite3 qmark style): user data is bound, never concatenated
+    query = "UPDATE users SET email = ? WHERE id = ?"
     logging.info(f"Executing: {query}")
     try:
         cursor = db_connection.cursor()
-        cursor.execute(query)
+        cursor.execute(query, (new_value, record_id))
         db_connection.commit()
         return Response("Operation successful", mimetype="text/plain")
     except Exception as e:
