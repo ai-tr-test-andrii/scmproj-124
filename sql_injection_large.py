@@ -1,9 +1,17 @@
 import sqlite3
 import logging
 import psycopg2
+import os
+import secrets
 from flask import Flask, request, jsonify, Response
+from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
+# Secret used to sign session data and CSRF tokens. Provide FLASK_SECRET_KEY in
+# production; a random per-process key is used as a fallback.
+app.config["SECRET_KEY"] = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
+# Require a valid CSRF token on every state-changing (POST/PUT/PATCH/DELETE) request.
+csrf = CSRFProtect(app)
 
 # Database connection variable
 db_connection = None
